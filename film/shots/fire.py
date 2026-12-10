@@ -275,6 +275,8 @@ def build(shot):
     m2 = sc.timeline_markers.new("B", frame=CUT)
     m2.camera = camB
     sc.camera = camA
+    # the close-up is graded darker so the flint and flames carry the frame
+    lib.key(sc, "view_settings.exposure", [(CUT - 1, 0.0), (CUT, -0.9)], interp="CONSTANT")
 
     lib.compositor(sc, bloom=0.45, threshold=0.9, size=0.7, vignette=0.45)
     return dict(update=update)
