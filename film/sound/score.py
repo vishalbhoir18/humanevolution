@@ -411,10 +411,56 @@ def master(buses):
     end = int((timeline.DURATION - 1.8) * SR)
     mix[end:] *= np.linspace(1, 0, N - end)[:, None] ** 2
     mix = highpass(mix, 22)
-    # gentle glue + safety limiter, peak -1 dBFS
+    # gentle glue, then bring the whole film to the loudness YouTube and
+    # Instagram normalise to, with a limiter holding the true peak below -1 dBTP
     mix = np.tanh(mix * 0.9) / np.tanh(0.9)
-    mix *= 10 ** (-1 / 20) / (np.abs(mix).max() + 1e-9)
+    for _ in range(3):
+        mix *= 10 ** ((TARGET_LUFS - loudness(mix)) / 20)
+        mix = limit(mix, CEILING_DB)
     return mix[: int(timeline.DURATION * SR)]
+
+
+TARGET_LUFS = -14.0      # integrated loudness, ITU-R BS.1770 / EBU R128
+CEILING_DB = -1.3        # true-peak ceiling (dBTP); a little under -1 for AAC
+
+
+def loudness(x):
+    """Integrated loudness in LUFS (ITU-R BS.1770-4, 48 kHz K-weighting)."""
+    k1 = ([1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, 0.73248077421585])
+    k2 = ([1.0, -2.0, 1.0], [1, -1.99004745483398, 0.99007225036621])
+    y = signal.lfilter(*k2, signal.lfilter(*k1, x, axis=0), axis=0)
+    blk, hop = int(0.4 * SR), int(0.1 * SR)
+    ms = np.array([(y[i:i + blk] ** 2).mean(axis=0).sum() for i in range(0, len(y) - blk, hop)])
+    lk = -0.691 + 10 * np.log10(ms + 1e-12)
+    g = ms[lk > -70]
+    rel = -0.691 + 10 * np.log10(g.mean()) - 10
+    return -0.691 + 10 * np.log10(ms[lk > max(-70, rel)].mean())
+
+
+def limit(x, ceiling_db, look=0.004, release=0.12):
+    """Look-ahead true-peak limiter, stereo-linked: gain never lets the signal
+    exceed the ceiling, ramps in over the look-ahead window and recovers over
+    `release`."""
+    from scipy.ndimage import minimum_filter1d
+    c = 10 ** (ceiling_db / 20)
+    la = int(look * SR)
+    # true peak: measure on a 4x oversampled copy, so peaks between samples count
+    up = np.abs(signal.resample_poly(x, 4, 1, axis=0)).max(axis=1)
+    peak = np.maximum(np.abs(x).max(axis=1), up[: 4 * len(x)].reshape(-1, 4).max(axis=1))
+    need = np.minimum(1.0, c / np.maximum(peak, 1e-9))
+    # hold the lowest gain over twice the look-ahead, then smooth over the
+    # look-ahead: the gain ramps down before each peak and is fully down on it
+    g = minimum_filter1d(need, 4 * la + 1)
+    w = np.hanning(2 * la + 3)[1:-1]
+    g = signal.fftconvolve(np.pad(g, la, mode="edge"), w / w.sum(), mode="valid")
+    # release: a one-pole recovery towards unity, but never above what is needed
+    a = np.exp(-1 / (release * SR))
+    out = np.empty_like(g)
+    cur = 1.0
+    for i, v in enumerate(g):
+        cur = v if v < cur else a * cur + (1 - a) * v
+        out[i] = cur
+    return x * out[:, None]
 
 
 def write_wav(path, x):
