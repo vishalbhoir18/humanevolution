@@ -76,8 +76,10 @@ def build(shot):
     lib.key(halo, "energy", [(1, 0.0), (40, 25.0), (n, 60.0)])
 
     cam, tg = lib.camera(sc, shot, lens=32, loc=(0.0, -4.2, 2.7), target=(0.0, 7.4, 0.75),
-                         fstop=4.0, focus=10.5, tall=dict(zoom=0.75))
-    lib.key(cam, "location", [(1, (0.0, -4.2, 2.7)), (n, (0.0, -2.6, 2.15))])
+                         fstop=4.0, focus=10.5, tall=dict(zoom=0.68))
+    # the 9:16 frame is narrow: a shorter push-in keeps the outer figures in shot
+    end = (0.0, -3.4, 2.4) if shot.tall else (0.0, -2.6, 2.15)
+    lib.key(cam, "location", [(1, (0.0, -4.2, 2.7)), (n, end)])
     lib.handheld(cam, strength=0.0012, scale=50, seed=9)
     lib.compositor(sc, bloom=0.55, threshold=0.7, size=0.75, vignette=0.4)
     return {}
