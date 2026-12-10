@@ -46,6 +46,33 @@ def draw_tracked(d, xy, text, f, fill, track=0.0, anchor="l"):
     return w
 
 
+def wrap_phrases(f, text, track, maxw, sep):
+    """Break at phrase boundaries first ("Fire. Tools." / "The whole world."),
+    falling back to word wrapping only for a phrase too long for one line."""
+    if tracked_width(f, text, track) <= maxw:
+        return [text]
+    if sep == ". ":
+        parts = [p + "." for p in text.rstrip(".").split(". ")]
+        joiner = " "
+    else:
+        parts, joiner = text.split(sep), ""
+    lines, cur = [], ""
+    for p in parts:
+        t = (cur + (sep if joiner == "" else joiner) + p) if cur else p
+        if tracked_width(f, t, track) <= maxw:
+            cur = t
+            continue
+        if cur:
+            lines.append(cur)
+        if tracked_width(f, p, track) <= maxw:
+            cur = p
+        else:
+            *head, cur = wrap(f, p, track, maxw)
+            lines += head
+    lines.append(cur)
+    return lines
+
+
 def wrap(f, text, track, maxw):
     words, lines, cur = text.split(), [], ""
     for w in words:
@@ -76,7 +103,7 @@ def card(fmt, text, style):
     unit = min(W, H) / 1080
     if style == "serif":
         f = font("Fraunces-Italic.ttf", int(64 * unit if fmt == "wide" else 74 * unit))
-        lines = wrap(f, text, 0, W * (0.8 if fmt == "wide" else 0.84))
+        lines = wrap_phrases(f, text, 0, W * (0.8 if fmt == "wide" else 0.84), ". ")
         lh = f.size * 1.18
         y0 = (H * 0.735 if fmt == "wide" else H * 0.70) - lh * (len(lines) - 1)
         for i, ln in enumerate(lines):
@@ -85,7 +112,7 @@ def card(fmt, text, style):
     if style == "mono":
         f = font("IBMPlexMono-Medium.ttf", int(34 * unit if fmt == "wide" else 36 * unit))
         track = f.size * 0.3
-        lines = wrap(f, text.replace(" · ", "  ·  "), track, W * 0.84) if fmt == "tall" else [text.replace(" · ", "  ·  ")]
+        lines = wrap_phrases(f, text.replace(" · ", "  ·  "), track, W * (0.84 if fmt == "tall" else 0.9), "  ·  ")
         lh = f.size * 1.9
         y0 = H * 0.5 - lh * (len(lines) - 1) / 2 + f.size * 0.35
         rule_y = y0 - f.size * 1.6
