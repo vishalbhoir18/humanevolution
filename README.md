@@ -47,6 +47,10 @@ The reconstructions are generated with Blender and Python from a CC0 MakeHuman/M
 
 See [the model-pipeline documentation](tools/README.md) for full rebuild and diagram-generation instructions.
 
+## Cinematic intro
+
+A 60-second documentary-style intro (16:9 and 9:16) is built from Blender scripts, with synthesised music and an end card linking to the site. See [the intro documentation](film/README.md) to render it or change the end card.
+
 ## Scientific approach
 
 This project distinguishes among:
