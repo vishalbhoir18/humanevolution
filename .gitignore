@@ -6,3 +6,5 @@ film/render/
 film/stills/
 film/blend/
 film/out/
+film/sound/*.wav
+film/sound/stems/

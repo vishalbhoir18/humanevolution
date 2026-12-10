@@ -49,7 +49,7 @@ def build(shot):
         cam, tg = lib.camera(sc, shot, f"cam{i}", lens=85,
                              loc=tuple(face + np.array([side * 0.2, -dist0, 0.0])),
                              target=tuple(face + off), fstop=2.0, focus=None,
-                             tall=dict(zoom=0.85))
+                             tall=dict(zoom=0.85, shift_y=-0.14))
         cam.data.dof.focus_object = None
         cam.data.dof.focus_distance = dist0
         lib.key(cam, "location", [(f0, tuple(face + np.array([side * 0.2, -dist0, 0.0]))),
