@@ -28,6 +28,7 @@ sys.path.insert(0, HERE)
 import bpy  # noqa: E402
 
 import lib  # noqa: E402
+from status import is_complete_png  # noqa: E402
 import timeline  # noqa: E402
 
 
@@ -74,17 +75,25 @@ def run(sid, fmt, a):
         frames = list(range(f0, f1 + 1, a.step))
         outdir = os.path.join(HERE, "render", a.quality, fmt, sid)
     os.makedirs(outdir, exist_ok=True)
+    for leftover in os.listdir(outdir):                 # from a run that was cut off
+        if leftover.endswith(".partial.png"):
+            os.remove(os.path.join(outdir, leftover))
     for f in frames:
         name = f"{sid}_{fmt}_{f:04d}.png" if a.still is not None else f"{sid}_{f:04d}.png"
         path = os.path.join(outdir, name)
-        if os.path.exists(path) and not a.force and a.still is None:
+        # skip finished frames, but not a file cut off by a crash or restart
+        if a.still is None and not a.force and is_complete_png(path):
             continue
         t1 = time.time()
         sc.frame_set(f)
         if update:
             update(f)
-        sc.render.filepath = path
+        # save under a temporary name and rename when complete, so an
+        # interrupted save never leaves a broken frame under the real name
+        tmp = path[:-4] + ".partial.png"
+        sc.render.filepath = tmp
         bpy.ops.render.render(write_still=True)
+        os.replace(tmp, path)
         print(f"[{sid}/{fmt}] frame {f}/{nframes} {time.time() - t1:.1f}s", flush=True)
 
 

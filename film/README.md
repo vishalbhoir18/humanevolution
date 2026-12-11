@@ -46,7 +46,7 @@ Run these from the repository root. A GPU is used automatically when Blender can
    blender -b -P film/build.py -- --shot all --fmt both --quality final
    ```
 
-   This is resumable: frames that already exist are skipped, so you can stop it and run the same command again later.
+   This is resumable: finished frames are skipped, so you can stop it and run the same command again later. If the PC restarts or Blender crashes part-way, see [If the render is interrupted](#if-the-render-is-interrupted).
 
 3. Cut each version:
 
@@ -59,6 +59,18 @@ Run these from the repository root. A GPU is used automatically when Blender can
    ```
 
 The videos are written to `film/out/`. Use the `_graded.mp4` files: they have the film grain. Each edit is also saved as `film/blend/edit_<fmt>_final.blend`, which you can open in Blender's Video Editing workspace to trim or rearrange by hand.
+
+### If the render is interrupted
+
+Check what is finished and what is left:
+
+```bash
+blender -b -P film/status.py
+```
+
+It lists every shot in both formats with its finished frames, the frames still to render, any frame file that was cut off part-way through saving, and an estimate of the time left. Then run the render command from step 2 again. It skips finished frames, re-renders missing or cut-off ones, and carries on from there. The edit step refuses to cut a version while any of its frames are missing or incomplete, so a gap can't slip into the finished video.
+
+Overnight renders are most often stopped by automatic restarts for system updates or by sleep settings. On Windows, pause updates (Settings → Windows Update) and set sleep to "Never" (Settings → System → Power) while it renders.
 
 For a quick low-resolution check of the whole film (about 2 hours per format on a 4-core CPU, much less on a GPU), use `--quality preview` in steps 2 and 3. To look at one moment of one shot, use `--still <frame>`; the image goes to `film/stills/`. `--save-blend` saves a shot's scene to `film/blend/` so you can open and adjust it in Blender.
 

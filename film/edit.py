@@ -12,6 +12,7 @@ Then adds a light film grain with ffmpeg if it is installed.
 """
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -23,6 +24,9 @@ import bpy  # noqa: E402
 
 import lib  # noqa: E402
 import timeline as T  # noqa: E402
+from status import is_complete_png, ranges, shot_length  # noqa: E402
+
+FRAME = re.compile(r"^[a-z]+_(\d{4})\.png$")      # strata_0001.png, not *.partial.png
 
 CH_BLACK, CH_A, CH_B, CH_CARD, CH_END, CH_BOX, CH_SOUND = 1, 2, 3, 6, 7, 14, 16
 
@@ -54,8 +58,23 @@ def fade(strip, keys, prop="blend_alpha"):
                 k.handle_left_type = k.handle_right_type = "AUTO_CLAMPED"
 
 
+def check_frames(render_dir):
+    """Stop before cutting if any shot has missing or cut-off frames: one
+    missing frame would shift every later frame against the music."""
+    problems = []
+    for sid, _, _ in T.SHOTS:
+        folder = os.path.join(render_dir, sid)
+        bad = [f for f in range(1, shot_length(sid) + 1)
+               if not is_complete_png(os.path.join(folder, f"{sid}_{f:04d}.png"))]
+        if bad:
+            problems.append(f"  {sid}: frames {ranges(bad)}")
+    if problems:
+        sys.exit("edit: these frames are missing or incomplete:\n" + "\n".join(problems)
+                 + "\nRender them first (run film/build.py again), or check with film/status.py.")
+
+
 def image_seq(strips, name, folder, channel, start_sec):
-    files = sorted(f for f in os.listdir(folder) if f.endswith(".png")) if os.path.isdir(folder) else []
+    files = sorted(f for f in os.listdir(folder) if FRAME.match(f)) if os.path.isdir(folder) else []
     if not files:
         return None
     s = strips.new_image(name, os.path.join(folder, files[0]), channel, F(start_sec), fit_method="FIT")
@@ -93,6 +112,7 @@ def build(fmt, quality):
     black.color = (0, 0, 0)
 
     render_dir = os.path.join(HERE, "render", quality, fmt)
+    check_frames(render_dir)
     shots = T.SHOTS
     placed = []
     for i, (sid, a, b) in enumerate(shots):
