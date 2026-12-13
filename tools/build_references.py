@@ -52,6 +52,7 @@ DOIS = [
     "10.1126/science.104384",         # Johanson & White 1979, A. afarensis
     "10.1038/297676a0",               # Jungers 1982, Lucy's limbs
     "10.1073/pnas.1004527107",        # Haile-Selassie 2010, Woranso-Mille skeleton
+    "10.1007/978-94-017-7429-1_7",    # Latimer 2015, KSD-VP-1/1 thoracic cage (model trunk)
     "10.1038/278317a0",               # Leakey & Hay 1979, Laetoli footprints
     "10.1038/nature05047",            # Alemseged 2006, Dikika child
     "10.1038/35068500",               # Leakey 2001, Kenyanthropus
@@ -102,9 +103,12 @@ DOIS = [
     "10.1038/nature13408",            # Huerta-Sánchez 2014, EPAS1
     "10.1038/s41586-018-0455-x",      # Slon 2018, Denny
     "10.1126/science.1147417",        # Lalueza-Fox 2007, Neanderthal MC1R
+    "10.1016/j.ajhg.2017.09.010",     # Dannemann & Kelso 2017, Neanderthal alleles and pigmentation
+    "10.1016/j.jaa.2016.07.010",      # Collard 2016, Neanderthal vs modern human clothing
     # Homo sapiens
     "10.1038/nature22336",            # Hublin 2017, Jebel Irhoud
     "10.1038/nature12960",            # Olalde 2014, La Braña pigmentation
+    "10.1126/science.aas8954",        # Stringer & Galway-Witham 2018, early H. sapiens anatomy and dispersal
 ]
 
 # Corrections where the Crossref record is incomplete or its title is in Title Case.
@@ -122,6 +126,11 @@ FIX = {
     "10.1098/rspb.2007.0750": dict(title="Orang-like manual adaptations in the fossil hominoid <i>Hispanopithecus laietanus</i>: First steps towards great ape suspensory behaviours"),
     "10.1038/297676a0": dict(title="Lucy's limbs: Skeletal allometry and locomotion in <i>Australopithecus afarensis</i>"),
     "10.1126/science.1147417": dict(title="A melanocortin 1 receptor allele suggests varying pigmentation among Neanderthals"),
+    "10.1016/j.ajhg.2017.09.010": dict(title="The contribution of Neanderthals to phenotypic variation in modern humans"),
+    "10.1007/978-94-017-7429-1_7": dict(
+        title="The thoracic cage of KSD-VP-1/1",
+        book="In Y. Haile-Selassie &amp; D. F. Su (Eds.), <i>The postcranial anatomy of Australopithecus afarensis: "
+             "New insights from KSD-VP-1/1</i>"),
     "10.1126/science.1092978": dict(title="Late Miocene teeth from Middle Awash, Ethiopia, and early hominid dental evolution"),
     "10.1126/science.1175802": dict(title="<i>Ardipithecus ramidus</i> and the paleobiology of early hominids"),
     "10.1126/science.104384": dict(title="A systematic assessment of early African hominids"),

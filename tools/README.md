@@ -16,9 +16,37 @@ tools/
     build.py           targets -> head sculpt -> limb proportions -> stance
     quadruped.py       four-legged stance and gait for the Miocene apes
     anim.py            walk and idle cycles (two-bone IK, no motion capture)
-    skin.py texture.py baked colour / normal / roughness maps
-    parts.py           eyeballs, hide wraps
+    skin.py texture.py baked colour / normal / roughness / occlusion maps: pores,
+                       creases (smile lines, eyelid fold, lip lines), colour zones
+    hair.py            hair as geometry: strand cards for scalp, beard, brows and
+                       fur, eyelashes, and the strand texture atlas
+    face.py            facial motion: blink, brows, nostrils, lips and eye glances
+                       as glTF morph targets, animated in the Idle clip
+    parts.py           eyeballs with a corneal bulge, hide wrap that hangs like a skirt
 ```
+
+### How the realism is made
+
+* **Hair** is real geometry, the technique used for real-time characters:
+  thousands of narrow cards textured with alpha-cut strands, grown on the
+  finished body so they follow its shape and skin weights. Short, tightly
+  curled hair is a thin, smooth volume with a coil texture under sparse fuzz
+  cards that soften its outline. Eyelashes come from the eyelash helper
+  strips of the base mesh. Hair cards are shaded with the normal of the
+  surface they grow from, so hair reads as a volume, and they are rough and
+  barely specular because flat cards otherwise flash white at glancing angles.
+* **Eyes** have a cornea about 1 mm proud of the eyeball under a clear
+  coat, so highlights move as the eye and light move; the iris has fibres, a
+  collarette and a limbal ring. Web viewers cannot shadow an eyeball under
+  its lids, so the sclera colour is darkened to stand in for that shadow.
+* **Skin** detail is drawn in the canonical head frame (positions measured on
+  the shaped heads), so creases sit in the same anatomical place on every
+  species. An occlusion channel lets dense hair shadow itself.
+* **Facial motion** uses the MakeHuman expression units (CC0). They are
+  carried through the head subdivision as shape keys and through the head's
+  rigid reshaping, then copied onto the cards that grow from the face, so
+  brows, lashes and beard move with the skin. Walk and Rest hold a neutral
+  face.
 
 ## Rebuilding
 
@@ -61,7 +89,7 @@ names (`Idle`, `Walk`, `Rest`) and the page will pick the file up unchanged.
 | stature, limb-segment ratios, trunk and hip breadth | skin colour |
 | head length and breadth, vault height, brow ridge, facial projection, chin | hair colour and cover |
 | stance (the apes' trunk angle is solved from their limb lengths) | ears, lips, nose cartilage, eye colour |
-| | clothing |
+| | hair length, curl and flow (`groom`), clothing |
 
 Limb proportions are entered as published indices (humerofemoral, brachial,
 crural) and applied as ratios against a modern human, so the model does not
@@ -72,8 +100,10 @@ Homo habilis arm-to-leg ratio, dryopithecine feet) the value is an assumption
 and the page says so in the "Informed guesswork" panel. The wording shown to
 visitors lives in `life.js` (`RECON`).
 
-These are stylised scientific reconstructions. They are not photorealistic
-and they are not a substitute for the fossils themselves.
+These are scientific reconstructions built for a web page and AR on phones.
+They are not film-grade digital humans (no strand-by-strand hair or light
+scattering through skin, which web viewers cannot render), and they are not a
+substitute for the fossils themselves.
 
 ## Swapping in better assets
 

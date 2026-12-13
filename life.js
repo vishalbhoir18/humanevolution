@@ -96,6 +96,7 @@ const RECON = {
       chin: ["Chin", "Absent: the front of the jaw slopes back."],
       arm: ["Arm and leg", "Lucy's humerus is about 85% the length of her femur. The arm is human-length; it is the leg that is short."],
       hand: ["Hand", "Finger bones are curved, a sign that climbing remained part of life."],
+      chest: ["Trunk", "Broad and deep, with little waist. Ribs of the large A. afarensis skeleton from Woranso-Mille point to a broad upper chest, and its rib cage matches neither a chimpanzee's nor ours."],
       pelvis: ["Pelvis", "Short, broad and bowl-shaped, unlike the tall, narrow pelvis of an ape. This is the clearest skeletal sign of upright walking."],
       knee: ["Knee", "The thigh bone angles inward from hip to knee, bringing the feet under the body."],
       foot: ["Foot", "The Laetoli footprints record a heel strike and a big toe in line with the other toes."]
@@ -103,6 +104,7 @@ const RECON = {
     refs: [
       "Jungers 1982, Nature — Lucy's limbs: skeletal allometry and locomotion in Australopithecus afarensis",
       "Haile-Selassie et al. 2010, PNAS — An early Australopithecus afarensis postcranium from Woranso-Mille",
+      "Latimer et al. 2016 — The thoracic cage of KSD-VP-1/1",
       "Heaton et al. 2019, J. Hum. Evol. — The long limb bones of the StW 573 Australopithecus skeleton"
     ]
   },
@@ -156,7 +158,7 @@ const RECON = {
     assumed: "Skin and hair. Dark, mostly bare skin is argued from the heat-shedding build and from the age of pigmentation genes, not from fossils.",
     beyond: "The syllabus dates Homo erectus to 1.5 mya. The species lasted far longer, from about 1.9 million to roughly 110,000 years ago, and was the first human to leave Africa.",
     notes: {
-      braincase: ["Braincase", "Long and low, widest near the base, with a slight keel along the top. About 900 cc in the syllabus table; 550–1,250 cc across the whole species."],
+      braincase: ["Braincase", "Long and low, widest near the base, with a slight keel along the top, temples pinched in behind the brow, and an angular back where a ridge of bone crosses it. About 900 cc in the syllabus table; 550–1,250 cc across the whole species."],
       brow: ["Brow ridge", "A straight, shelf-like bar of bone above the eyes with a groove behind it."],
       face: ["Jaws and teeth", "Massive jaws set forward of the brow, with large teeth."],
       chin: ["Chin", "Absent."],
@@ -185,19 +187,21 @@ const RECON = {
       "Mid-face pulled forward around a large nose; no projecting chin",
       "Wide chest and hips, short forearms and shins: a heavy, heat-saving build"
     ],
-    assumed: "Skin and hair colour varied. One pigment-gene variant found in two individuals would give pale skin and reddish hair, the option shown here. The hide wrap is inferred from scraping tools and climate; no garment survives.",
+    assumed: "Skin and hair colour, shown mid-range on purpose. One pigment-gene variant found in two individuals would have given paler skin and perhaps reddish hair, but Neanderthal DNA inherited by people today pushes skin and hair both lighter and darker, so Neanderthals probably varied as much as we do. The hide wrap is inferred: no garment survives. The animal bones at Neanderthal sites point to simple, unfitted cape-like hides rather than the tailored clothes of later Homo sapiens; in cold periods they probably wore such a cape too, left off here so the build of the body stays visible.",
     beyond: "The syllabus gives 100,000–40,000 years ago. Neanderthal features appear in European fossils from about 400,000 years ago. People alive today outside Africa carry a small share of Neanderthal DNA.",
     notes: {
       braincase: ["Braincase", "Long and low yet very large: 1,200–1,750 cc, averaging about 1,450 cc (1,400 cc in the syllabus table). The back bulges into an “occipital bun”."],
       brow: ["Brow ridge", "Prominent and double-arched, one arch over each eye."],
-      face: ["Mid-face", "The whole middle of the face is drawn forward around a very large nasal opening. The forehead is low."],
+      face: ["Mid-face", "The whole middle of the face is drawn forward around a very large nasal opening, while the cheek bones sweep back and the hollow below them is filled out. The forehead is low."],
       chin: ["Chin", "The jaw is deep but lacks a projecting chin."],
       chest: ["Rib cage", "Wide and deep, on a broad pelvis: a stocky trunk that holds heat."],
       arm: ["Forearm and shin", "Short relative to the upper arm and thigh, the pattern seen in cold-adapted people today."],
       knee: ["Limb bones", "Thick-walled and bowed, with large joints. The syllabus notes the outward-curved thigh bones."]
     },
     refs: [
-      "Lalueza-Fox et al. 2007, Science — A melanocortin 1 receptor allele suggests varying pigmentation among Neanderthals"
+      "Lalueza-Fox et al. 2007, Science — A melanocortin 1 receptor allele suggests varying pigmentation among Neanderthals",
+      "Dannemann & Kelso 2017, Am. J. Hum. Genet. — The contribution of Neanderthals to phenotypic variation in modern humans",
+      "Collard et al. 2016, J. Anthropol. Archaeol. — Faunal evidence for a difference in clothing use between Neanderthals and early modern humans"
     ]
   },
 
@@ -216,10 +220,10 @@ const RECON = {
       "A projecting bony chin, found in no other human",
       "A light, long-legged skeleton"
     ],
-    assumed: "Hair form and beard. Dark skin follows ancient DNA: early modern humans, including a European hunter-gatherer who lived only about 7,000 years ago, carried the ancestral gene variants for dark pigmentation.",
+    assumed: "Hair form, beard and the hide wrap. Dark skin follows ancient DNA: early modern humans, including a European hunter-gatherer who lived only about 7,000 years ago, carried the ancestral gene variants for dark pigmentation. Tightly curled scalp hair is a common choice for early African populations; it does not fossilise.",
     beyond: "The syllabus places the origin in the Ice Age, 75,000–10,000 years ago. The oldest Homo sapiens fossils are about 300,000 years old. Biologists now describe human diversity as gradual geographic variation rather than distinct races.",
     notes: {
-      braincase: ["Braincase", "High and globe-shaped. About 1,350 cc on average today (1,450 cc in the syllabus table; Cro-Magnon 1 held about 1,600 cc)."],
+      braincase: ["Braincase", "High and globe-shaped. About 1,350 cc on average today (1,450 cc in the syllabus table; Cro-Magnon 1 held about 1,600 cc). The oldest fossils of our species, from Jebel Irhoud (about 315,000 years), already had modern faces but longer, lower braincases; the fully rounded shape shown here is known from about 195,000 years ago, at Omo Kibish."],
       brow: ["Forehead", "Nearly vertical, with only slight brow ridges."],
       face: ["Face", "Small and tucked beneath the front of the braincase."],
       chin: ["Chin", "A true bony chin projects at the front of the jaw. No other human species has one."],
@@ -228,7 +232,8 @@ const RECON = {
     },
     refs: [
       "Hublin et al. 2017, Nature — New fossils from Jebel Irhoud, Morocco and the pan-African origin of Homo sapiens",
-      "Olalde et al. 2014, Nature — Derived immune and ancestral pigmentation alleles in a 7,000-year-old Mesolithic European"
+      "Olalde et al. 2014, Nature — Derived immune and ancestral pigmentation alleles in a 7,000-year-old Mesolithic European",
+      "Stringer & Galway-Witham 2018, Science — When did modern humans leave Africa?"
     ]
   }
 };

@@ -20,7 +20,7 @@ sys.path.insert(0, HERE)
 import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 
-from hominin import anim, build, export, looks, parts, quadruped, skin, species  # noqa: E402
+from hominin import anim, build, export, face, hair, looks, parts, quadruped, skin, species  # noqa: E402
 from hominin import scene as sc  # noqa: E402
 from hominin.mhdata import MHData  # noqa: E402
 
@@ -120,7 +120,17 @@ def build_one(data, sid, size=2048, log=print):
     _, tex = skin.compose(b, look, TMP, size=size)
     extras[0].data.materials.append(skin.eye_material(b, look, TMP))
     if spec.get("wrap"):
-        extras.append(parts.make_wrap(b, TMP, **spec["wrap"]))
+        w = spec["wrap"]
+        extras.append(parts.make_skirt(b, TMP, **w) if w.get("kind") == "skirt" else parts.make_wrap(b, TMP, **w))
+    groom = look.get("groom")
+    cards = lash = hobj = None
+    if groom:
+        hmat = hair.hair_material(sid, hair.make_atlas(look, TMP, sid), look)
+        cards = hair.grow(b, look, groom)
+        lash = hair.lashes(b, look, groom.get("lashes", {})) if "lashes" in groom else None
+        hobj = hair.make_object(b, [cards, lash], hmat)
+        if hobj is not None:
+            extras.append(hobj)
     arm = b.rig(extras)
     quad = spec.get("stance", {}).get("kind") == "quadruped"
     g = spec.get("gait", {})
@@ -131,12 +141,32 @@ def build_one(data, sid, size=2048, log=print):
     anim.write_action(arm, b.skel, "Idle", idle, rest=b.rest)
     anim.write_action(arm, b.skel, "Walk", walk, rest=b.rest)
     anim.write_action(arm, b.skel, "Rest", [({}, {}), ({}, {})], rest=b.rest, loop=False)
+    # facial motion: morph targets on the face, the hair that grows on it, and the eyes
+    dB = face.body_deltas(b)
+    face.add_shape_keys(b.obj, dB)
+    if hobj is not None:
+        pieces = []
+        if cards is not None:
+            cd = face.card_deltas(cards["root"], cards["tris"], dB)
+            pieces.append({k: v * cards["facial"][:, None] for k, v in cd.items()})
+        if lash is not None:
+            pieces.append(face.helper_deltas(b, lash["idx"]))
+        face.add_shape_keys(hobj, {k: np.concatenate([p[k] for p in pieces]) for k in dB})
+    face.add_shape_keys(extras[0], face.eye_look_deltas(b, extras[0]))
+    curves = face.idle_curves(len(idle))
+    for o in (b.obj, hobj, extras[0]):
+        if o is None:
+            continue
+        face.write_shape_action(o, "Idle", len(idle), curves)
+        face.write_shape_action(o, "Walk", len(walk), {})
+        face.write_shape_action(o, "Rest", 1, {})
     os.makedirs(OUT, exist_ok=True)
     os.makedirs(os.path.join(OUT, "posters"), exist_ok=True)
     glb = os.path.join(OUT, f"{sid}.glb")
     objs = [arm, b.obj, *extras]
     export.export_glb(glb, objs)
     export.fix_quaternion_continuity(glb)
+    export.compact_glb(glb)
     export.preview(arm, "Idle")           # the poster shows the first frame the viewer will show
     bpy.context.scene.frame_set(0)
     poster(b, objs, os.path.join(OUT, "posters", f"{sid}.webp"))
