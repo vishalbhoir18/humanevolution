@@ -40,7 +40,8 @@ def export_glb(path, objects, jpeg_quality=88):
         export_rest_position_armature=True,
         export_animations=True, export_animation_mode="NLA_TRACKS",
         export_force_sampling=True, export_optimize_animation_size=True,
-        export_morph=False, export_cameras=False, export_lights=False, export_extras=False,
+        export_morph=True, export_morph_normal=False, export_morph_tangent=False,
+        export_cameras=False, export_lights=False, export_extras=False,
     )
     return path
 
@@ -92,3 +93,112 @@ def fix_quaternion_continuity(path):
     with open(path, "wb") as f:
         f.write(out)
     return flips
+
+
+def compact_glb(path):
+    """Shrink a GLB without changing how it looks: skin weights become
+    normalised bytes and texture coordinates that stay inside 0..1 become
+    normalised 16-bit values (both allowed by core glTF 2.0, no extension).
+    The binary chunk is repacked so the old float data is dropped."""
+    import json
+    import struct
+    import numpy as np
+    with open(path, "rb") as f:
+        blob = f.read()
+    jlen = struct.unpack_from("<I", blob, 12)[0]
+    doc = json.loads(blob[20:20 + jlen])
+    bin0 = 20 + jlen + 8
+    binlen = struct.unpack_from("<I", blob, 20 + jlen)[0]
+    data = blob[bin0:bin0 + binlen]
+    views = [bytes(data[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]]) for v in doc["bufferViews"]]
+    NT = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
+
+    def read(acc):
+        """Float accessor -> (count, components) array (handles byteStride)."""
+        bv = doc["bufferViews"][acc["bufferView"]]
+        n, k = acc["count"], NT[acc["type"]]
+        stride = bv.get("byteStride", 4 * k)
+        return np.ndarray((n, k), dtype="<f4", buffer=views[acc["bufferView"]],
+                          offset=acc.get("byteOffset", 0), strides=(stride, 4)).astype(np.float32)
+
+    def replace(ai, arr, ctype, normalized=True):
+        acc = doc["accessors"][ai]
+        views.append(arr.tobytes())
+        doc["bufferViews"].append(dict(buffer=0, byteLength=len(views[-1]),
+                                       target=doc["bufferViews"][acc["bufferView"]].get("target", 34962)))
+        acc["bufferView"] = len(doc["bufferViews"]) - 1
+        acc.pop("byteOffset", None)
+        acc["componentType"] = ctype
+        acc["normalized"] = normalized
+        acc.pop("min", None)
+        acc.pop("max", None)
+
+    done = set()
+    for mesh in doc["meshes"]:
+        for prim in mesh["primitives"]:
+            for name, ai in prim["attributes"].items():
+                if ai in done:
+                    continue
+                acc = doc["accessors"][ai]
+                if acc.get("componentType") != 5126 or "bufferView" not in acc or "sparse" in acc:
+                    continue
+                if name.startswith("WEIGHTS_"):
+                    w = read(acc)
+                    w = w / np.maximum(w.sum(1, keepdims=True), 1e-9)
+                    q = np.floor(w * 255 + 0.5).astype(np.int32)
+                    err = 255 - q.sum(1)                       # make each row sum to exactly 255
+                    q[np.arange(len(q)), np.argmax(q, axis=1)] += err
+                    replace(ai, np.clip(q, 0, 255).astype(np.uint8), 5121)
+                    done.add(ai)
+                elif name.startswith("TEXCOORD_"):
+                    uv = read(acc)
+                    if uv.min() >= 0.0 and uv.max() <= 1.0:
+                        replace(ai, np.floor(uv * 65535 + 0.5).astype(np.uint16), 5123)
+                        done.add(ai)
+    # repack: keep only referenced views, 4-byte aligned
+    used = set()
+    for acc in doc["accessors"]:
+        if "bufferView" in acc:
+            used.add(acc["bufferView"])
+        sp = acc.get("sparse")
+        if sp:
+            used.update((sp["indices"]["bufferView"], sp["values"]["bufferView"]))
+    for im in doc.get("images", []):
+        if "bufferView" in im:
+            used.add(im["bufferView"])
+    order = sorted(used)
+    remap = {old: new for new, old in enumerate(order)}
+    out = bytearray()
+    new_views = []
+    for old in order:
+        while len(out) % 4:
+            out.append(0)
+        v = dict(doc["bufferViews"][old])
+        v["byteOffset"] = len(out)
+        v["byteLength"] = len(views[old])
+        new_views.append(v)
+        out += views[old]
+    while len(out) % 4:
+        out.append(0)
+    doc["bufferViews"] = new_views
+    for acc in doc["accessors"]:
+        if "bufferView" in acc:
+            acc["bufferView"] = remap[acc["bufferView"]]
+        sp = acc.get("sparse")
+        if sp:
+            sp["indices"]["bufferView"] = remap[sp["indices"]["bufferView"]]
+            sp["values"]["bufferView"] = remap[sp["values"]["bufferView"]]
+    for im in doc.get("images", []):
+        if "bufferView" in im:
+            im["bufferView"] = remap[im["bufferView"]]
+    doc["buffers"] = [dict(byteLength=len(out))]
+    js = json.dumps(doc, separators=(",", ":")).encode()
+    js += b" " * ((4 - len(js) % 4) % 4)
+    total = 12 + 8 + len(js) + 8 + len(out)
+    with open(path, "wb") as f:
+        f.write(struct.pack("<III", 0x46546C67, 2, total))
+        f.write(struct.pack("<II", len(js), 0x4E4F534A))
+        f.write(js)
+        f.write(struct.pack("<II", len(out), 0x004E4942))
+        f.write(out)
+    return path

@@ -8,7 +8,7 @@ An interactive, evidence-aware journey through human evolution — from Miocene 
 
 ## What you can explore
 
-- Seven 3D life reconstructions that can stand, walk, turn, and display anatomy hotspots
+- Seven 3D life reconstructions that can stand, walk, turn, and display anatomy hotspots, with hair and fur made of real strand geometry, glossy eyes that blink and glance, and skin with pores, creases and lip detail
 - A branching evolutionary tree of about 30 species, from Miocene apes through Ardipithecus, the australopiths and Paranthropus to Neanderthals, Denisovans and Homo sapiens, with expandable groups and key evolutionary leaps
 - Life-size augmented reality for supported phones and tablets
 - Fossil skull diagrams and specimen records
@@ -47,6 +47,10 @@ The reconstructions are generated with Blender and Python from a CC0 MakeHuman/M
 
 See [the model-pipeline documentation](tools/README.md) for full rebuild and diagram-generation instructions.
 
+## Cinematic intro
+
+A 60-second documentary-style intro (16:9 and 9:16) is built from Blender scripts, with synthesised music and an end card linking to the site. See [the intro documentation](film/README.md) to render it or change the end card.
+
 ## Scientific approach
 
 This project distinguishes among:
@@ -56,7 +60,7 @@ This project distinguishes among:
 - Informed interpretations clearly identified as assumptions
 - Information that goes beyond a typical school syllabus
 
-The models are stylised reconstructions, not fossil scans or photorealistic portraits. They are designed to communicate anatomy and uncertainty, not to replace fossil specimens or peer-reviewed scholarship.
+The models are scientific reconstructions built to run in a web page and in AR on phones. They are not fossil scans, and not film-grade digital humans: strand-by-strand hair and light scattering through skin are beyond what web viewers can render. They are designed to communicate anatomy and uncertainty, not to replace fossil specimens or peer-reviewed scholarship.
 
 ## Licence
 

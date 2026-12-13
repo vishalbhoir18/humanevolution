@@ -2,3 +2,9 @@ tools/.cache/
 __pycache__/
 *.pyc
 node_modules/
+film/render/
+film/stills/
+film/blend/
+film/out/
+film/sound/*.wav
+film/sound/stems/

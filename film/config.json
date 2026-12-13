@@ -1,0 +1,31 @@
+{
+  "title_lines": [
+    "ORIGIN & EVOLUTION",
+    "OF MAN"
+  ],
+  "subtitle": "A FIELD RECORD · 25 MILLION YEARS",
+  "end_heading": [
+    "Explore the full story",
+    "in 3D & AR"
+  ],
+  "end_features": "7 RECONSTRUCTIONS · BRANCHING TREE · FOSSIL RECORDS",
+  "website": "https://vishalbhoir18.github.io/humanevolution/",
+  "website_display": "vishalbhoir18.github.io/humanevolution",
+  "qr_image": "assets/qr_website.png",
+  "qr_caption": "SCAN TO EXPLORE",
+  "author": "Vishal Bhoir",
+  "handles": [
+    "linktr.ee/thebioway"
+  ],
+  "palette": {
+    "soil": "#1b1510",
+    "umber": "#6b4423",
+    "sienna": "#8b5a2b",
+    "ochre": "#a8763e",
+    "sand": "#c19552",
+    "pale": "#d4b483",
+    "bone": "#ece3d0",
+    "patina": "#4fa392",
+    "patina_bright": "#69c4b1"
+  }
+}

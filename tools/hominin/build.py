@@ -67,10 +67,31 @@ class Body:
         if hallux:
             self._abduct_hallux(V0, hallux)
         self.V0 = V0
+        self.expr_full = self._expressions(spec.get("macro", {}))
         self.skel0 = Skeleton(d.joints(V0, d.rig(RIG)))
         self.eyes0 = np.stack([V0[d.groups["helper-l-eye"]].mean(0), V0[d.groups["helper-r-eye"]].mean(0)])
         self.eye_r0 = float(np.ptp(V0[d.groups["helper-l-eye"]], axis=0).mean() / 2)
         self.E = self.eyes0.mean(0)
+
+    def _expressions(self, macro):
+        """Facial expression shapes as deltas on the full base mesh, from the
+        MakeHuman expression units (CC0), mixed by the same ancestry weights
+        as the macro shape."""
+        from .face import EXPRESSIONS
+        d = self.data
+        eth = {k: macro.get(k, 1 / 3) for k in ("african", "asian", "caucasian")}
+        tot = sum(eth.values()) or 1.0
+        out = {}
+        for name, units in EXPRESSIONS.items():
+            D = np.zeros_like(self.V0)
+            for unit, w in units:
+                for e, ew in eth.items():
+                    tname = f"expression/units/{e}/{unit}"
+                    if ew > 1e-6 and d.has_target(tname):
+                        idx, delta = d.target(tname)
+                        D[idx] += delta * w * ew / tot
+            out[name] = D
+        return out
 
     def _abduct_hallux(self, V0, deg):
         """Swing the big toe away from the others (grasping ape foot)."""
@@ -104,6 +125,13 @@ class Body:
         Wfull, bones = d.weights(RIG)
         self.bones = bones
         obj = sc.make_mesh(self.spec["id"], self.V0[ids], faces, fuv, d.uv)
+        # expression shapes ride through the head subdivision as shape keys
+        # (new vertices get interpolated deltas)
+        if self.expr_full:
+            obj.shape_key_add(name="Basis", from_mix=False)
+            for name, D in self.expr_full.items():
+                kb = obj.shape_key_add(name=name, from_mix=False)
+                kb.data.foreach_set("co", (self.V0[ids] + D[ids]).reshape(-1))
         Wl = Wfull[ids]
         for j, b in enumerate(bones):
             vg = obj.vertex_groups.new(name=b)
@@ -132,6 +160,19 @@ class Body:
         n = len(me.vertices)
         V = np.empty(n * 3, dtype=np.float64)
         me.vertices.foreach_get("co", V)
+        self.expr_m = {}
+        if me.shape_keys is not None:
+            kbs = me.shape_keys.key_blocks
+            base = np.empty(n * 3)
+            kbs["Basis"].data.foreach_get("co", base)
+            for kb in kbs:
+                if kb.name == "Basis":
+                    continue
+                k = np.empty(n * 3)
+                kb.data.foreach_get("co", k)
+                self.expr_m[kb.name] = (k - base).reshape(n, 3)
+            obj.shape_key_clear()
+            me.vertices.foreach_get("co", V)
         W = np.zeros((n, len(bones)))
         gi = {vg.index: bones.index(vg.name) for vg in obj.vertex_groups}
         for v in me.vertices:
@@ -171,6 +212,15 @@ class Body:
             keep = 1 - M.ear_zone(X, F, U)
             amt = hv.get("scalp", 0.0) * M.scalp(X, F, U, hv.get("hairline"), soft=3.2) * keep \
                 + hv.get("beard", 0.0) * M.beard(X, F, U, soft=2.5) * keep
+            # diffuse the thickness over the surface so the volume tapers off
+            # smoothly (no ledge above the ears, no step at the hairline)
+            from scipy.sparse import coo_matrix
+            e = self.edges
+            n = len(amt)
+            A = coo_matrix((np.ones(len(e) * 2), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), shape=(n, n)).tocsr()
+            deg = np.maximum(np.asarray(A.sum(1)).ravel(), 1)
+            for _ in range(hv.get("smooth", 12)):
+                amt = amt + 0.5 * ((A @ amt) / deg - amt)
             self.Vs = self.Vs + N * (amt * mask / 100.0)[:, None]
         Ce = self._can(self.eyes0)
         self.eyes_s = self._uncan(Ce + field.displacement(Ce))

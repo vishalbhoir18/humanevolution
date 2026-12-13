@@ -74,6 +74,15 @@ class HeadField:
       orbit_h      cm      heightening of the orbits
       nuchal       cm      thickening at the back of the neck / nuchal plane
       crest        cm      sagittal crest height
+      postorb      cm      post-orbital constriction: the temples pinched in
+                           behind a projecting brow (each side)
+      torus_occ    cm      transverse occipital torus: a ridge across the
+                           back of the skull that makes the occiput angular
+      cheek_back   cm      cheek bones swept back (the Neanderthal pattern)
+      maxilla_fill cm      the hollow below the cheek bone filled out
+                           ("inflated" maxilla, no canine fossa)
+      dish         cm      concave (dished) mid-face profile between brow and
+                           muzzle (orangutan / Sivapithecus pattern)
     """
 
     DEFAULTS = dict(vault_h=1.0, vault_w=1.0, vault_w_top=None, occiput=0.0, bun=0.0,
@@ -81,7 +90,8 @@ class HeadField:
                     midface=0.0, muzzle=0.0, muzzle_w=4.2, chin=0.0, jaw_drop=0.0,
                     nose_flat=0.0, nose_bridge=0.0, nose_w=0.0, zygo=0.0, gonial=0.0,
                     interorb=0.0, orbit_h=0.0, nuchal=0.0, crest=0.0, face_w=1.0,
-                    upper_face=0.0, lip_seal=0.0)
+                    upper_face=0.0, lip_seal=0.0, postorb=0.0, torus_occ=0.0, cheek_back=0.0,
+                    maxilla_fill=0.0, dish=0.0)
 
     def __init__(self, **params):
         self.p = dict(self.DEFAULTS)
@@ -166,6 +176,17 @@ class HeadField:
             D[:, 2] += p["orbit_h"] * g(ax, 2.9, 2.0) * g(u, 1.2, 1.1) * fm
         if p["nuchal"]:
             D[:, 1] += -p["nuchal"] * g(x, 0, 6.5) * g(u, -6.0, 4.5) * sstep(-8.0, -13.0, f)
+        if p["postorb"]:
+            D[:, 0] += -sx * p["postorb"] * g(ax, 6.0, 1.8) * g(u, 3.2, 2.4) * g(f, -3.0, 2.6)
+        if p["torus_occ"]:
+            D[:, 1] += -p["torus_occ"] * g(u, -1.2, 1.1) * sstep(-11.5, -15.5, f) * g(x, 0, 5.5)
+            D[:, 1] += 0.35 * p["torus_occ"] * g(u, 2.5, 1.8) * sstep(-11.5, -15.5, f) * g(x, 0, 5.5)
+        if p["cheek_back"]:
+            D[:, 1] += -p["cheek_back"] * g(ax, 5.0, 1.5) * g(u, -2.8, 1.8) * sstep(-3.0, 0.0, f)
+        if p["maxilla_fill"]:
+            D[:, 1] += p["maxilla_fill"] * g(ax, 2.7, 1.1) * g(u, -3.8, 1.3) * fm
+        if p["dish"]:
+            D[:, 1] += -p["dish"] * g(x, 0, 2.4) * g(u, -1.2, 1.7) * fm
         return D
 
     def apply(self, P):
